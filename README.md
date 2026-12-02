@@ -12,7 +12,7 @@
 
 <p align="center">
   <a href="https://github.com/willbpeters/Tally/releases/latest"><img src="https://img.shields.io/github/v/release/willbpeters/Tally?label=release" alt="Latest release"></a>
-  <img src="https://img.shields.io/badge/platform-Windows%2010%20%7C%2011-informational" alt="Platform: Windows 10 | 11">
+  <img src="https://img.shields.io/badge/platform-Windows%20%7C%20macOS-informational" alt="Platform: Windows | macOS">
   <img src="https://img.shields.io/badge/price-free-success" alt="Free">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue" alt="MIT license"></a>
   <img src="https://img.shields.io/badge/built%20with-Tauri%202-24C8DB" alt="Built with Tauri 2">
@@ -272,10 +272,12 @@ Things worth knowing before reading the code:
 
 Prerequisites:
 
-- Windows 10 or 11 (WebView2 is already included)
 - [Node.js](https://nodejs.org) 24 or newer
-- [Rust](https://rustup.rs) (stable, MSVC toolchain) and the Microsoft C++
-  Build Tools ("Desktop development with C++" workload)
+- [Rust](https://rustup.rs) (stable)
+- **Windows 10 or 11:** the MSVC Rust toolchain and the Microsoft C++ Build
+  Tools ("Desktop development with C++" workload). WebView2 is already
+  included.
+- **macOS:** Xcode's command-line tools (`xcode-select --install`).
 
 > Windows **Smart App Control** blocks locally compiled programs. It must be
 > off to run a build of Tally.

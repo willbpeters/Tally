@@ -893,7 +893,7 @@ G. **Dividends in returns** — dividends add cash but count toward no gain
 Spec: `docs/superpowers/specs/2026-10-24-auto-update-design.md`.
 
 - **To release:** GitHub → Actions → **Release** → Run workflow → type a version
-  higher than the last (three numbers, e.g. `0.2.0`). About 15 minutes later a
+  higher than the last (three numbers, e.g. `0.2.0`). About 25 minutes later a
   Release appears; installed copies show "Version 0.2.0 is ready" on their next
   launch (`src/app/UpdateBanner.tsx`). Pushing to `master` alone changes nothing
   for the installed app.
