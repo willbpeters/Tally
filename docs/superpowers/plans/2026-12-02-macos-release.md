@@ -458,7 +458,7 @@ In `src/styles.css`, directly after the `.rail-foot { ... }` line, add:
 /* macOS: the traffic lights sit over the rail's top (trafficLightPosition in
    src-tauri/tauri.macos.conf.json), level with the command bar's title, so the
    rail's content starts below the command bar's bottom edge. */
-:root[data-platform="mac"] .rail { padding-top: 56px; }
+:root[data-platform="mac"] .rail { width: 84px; padding-top: 56px; }
 ```
 
 - [ ] **Step 7: Mac window config**
@@ -480,7 +480,7 @@ Create `src-tauri/tauri.macos.conf.json`. Tauri merges it over `tauri.conf.json`
         "decorations": true,
         "titleBarStyle": "Overlay",
         "hiddenTitle": true,
-        "trafficLightPosition": { "x": 16, "y": 30 }
+        "trafficLightPosition": { "x": 12, "y": 30 }
       }
     ]
   },

@@ -159,9 +159,10 @@ code { font-family: ui-monospace, Consolas, monospace; font-size: 12px; }
 .rail-btn.disabled { opacity: .38; pointer-events: none; }
 .rail-foot { margin-top: auto; display: grid; gap: 6px; justify-items: center; }
 /* macOS: the traffic lights sit over the rail's top (trafficLightPosition in
-   src-tauri/tauri.macos.conf.json), level with the command bar's title, so the
-   rail's content starts below the command bar's bottom edge. */
-:root[data-platform="mac"] .rail { padding-top: 56px; }
+   src-tauri/tauri.macos.conf.json), level with the command bar's title. The
+   three lights span about 58px, so the rail widens to hold them with equal
+   margins, and its content starts below the command bar's bottom edge. */
+:root[data-platform="mac"] .rail { width: 84px; padding-top: 56px; }
 
 .centre { flex: 1; min-width: 0; display: flex; flex-direction: column; }
 
