@@ -1,15 +1,16 @@
 import { useEffect, useState } from "react";
 import { getCurrentWindow } from "@tauri-apps/api/window";
+import { isMac } from "./platform";
 
-// The window has no native title bar (tauri.conf.json: decorations false), so
-// the command bar carries minimise, maximise and close itself.
+// On Windows the window has no native title bar (tauri.conf.json: decorations
+// false), so the command bar carries minimise, maximise and close itself.
 function appWindow() {
   try { return getCurrentWindow(); } catch { return null; /* outside the app, e.g. tests */ }
 }
 
 const glyph = { width: 10, height: 10, viewBox: "0 0 10 10", fill: "none", stroke: "currentColor", strokeWidth: 1 };
 
-export function WindowControls() {
+function WindowsButtons() {
   const [maximised, setMaximised] = useState(false);
 
   useEffect(() => {
@@ -40,4 +41,11 @@ export function WindowControls() {
       </button>
     </div>
   );
+}
+
+// macOS draws its own traffic lights (src-tauri/tauri.macos.conf.json), so the
+// Windows-style buttons would only duplicate them. A separate component keeps
+// WindowsButtons' hooks from running conditionally.
+export function WindowControls() {
+  return isMac() ? null : <WindowsButtons />;
 }
