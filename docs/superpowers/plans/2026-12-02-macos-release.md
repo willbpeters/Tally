@@ -1036,7 +1036,7 @@ git push origin master
 ```
 
 Then go to GitHub → Actions → **Release** → Run workflow with the next version (`0.3.0`: a new platform is worth a minor bump).
-Expected: `prepare`, then `build (macos-latest)`, then `build (windows-latest)`, then `publish` all go green. The release lists `Tally_0.3.0_universal.dmg`, `Tally.app.tar.gz`, `Tally.app.tar.gz.sig`, `Tally_0.3.0_x64-setup.exe`, its `.sig` and `latest.json`.
+Expected: `prepare`, then `build (macos-latest)`, then `build (windows-latest)`, then `publish` all go green. The release lists `Tally_0.3.0_universal.dmg`, `Tally_universal.app.tar.gz`, `Tally_universal.app.tar.gz.sig`, `Tally_0.3.0_x64-setup.exe`, its `.sig` and `latest.json`.
 
 - [ ] **Step 5: Install from the release on a Mac**
 

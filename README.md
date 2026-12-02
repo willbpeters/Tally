@@ -88,7 +88,7 @@ Menu and Desktop shortcuts.
    *"Tally" was blocked*, click **Open Anyway** and confirm. You only do this
    once.
 3. If you connect a bank, macOS may ask whether Tally can use its item in your
-   Keychain. Click **Always Allow**. It can ask once more after an update.
+   Keychain. Click **Always Allow**. It may ask again after each update.
 
 When a new version comes out, Tally offers it the next time you open the app,
 on either system. Your data is kept through every update.

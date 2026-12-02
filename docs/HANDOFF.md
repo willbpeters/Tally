@@ -910,7 +910,9 @@ Spec: `docs/superpowers/specs/2026-10-24-auto-update-design.md`.
   `chore(release): vX.Y.Z` to `master`, tags it and publishes. Pull after a
   release: the bot's version commit is on GitHub, not your laptop.
 - **A failed run** leaves at most a draft release. Run again with the same
-  version: the new run deletes the old draft itself.
+  version: the new run deletes the old draft itself. The exception is a
+  `publish` job that fails after its push succeeded (master bumped and tagged,
+  release still a draft): publish that draft by hand on the Releases page.
 - **macOS specifics** (`src-tauri/tauri.macos.conf.json`, merged by Tauri on
   macOS only): identifier `com.tally.desktop`, because `com.tally.app` would
   name a data folder Finder shows as a broken app, so the Mac database is
