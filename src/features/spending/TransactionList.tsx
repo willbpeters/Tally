@@ -230,7 +230,7 @@ export function TransactionList({ transactions, categories, accounts, onApprove,
                         onClick={() => setDating({ key: t.key, id: t.id, posted: t.posted })}>{fmtDate(t.posted)}</button>
                     )}
                   </td>
-                  <td className="left">
+                  <td className="left wrap txn-desc">
                     <div className="cell-primary">{name}</div>
                     {t.payee && t.description !== t.payee && (
                       <div className="cell-secondary">{t.description}</div>
@@ -255,7 +255,7 @@ export function TransactionList({ transactions, categories, accounts, onApprove,
                     {isOwn(t) && <div className="cell-secondary">Added by you</div>}
                     {t.pending && <Badge tone="warn">Pending</Badge>}
                   </td>
-                  <td className="left cell-secondary">{accountName(t.account_id)}</td>
+                  <td className="left cell-secondary wrap txn-account">{accountName(t.account_id)}</td>
                   <td className="left">
                     <div style={{ display: "flex", alignItems: "center", gap: 7 }}>
                       {overshoot ? (

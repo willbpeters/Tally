@@ -333,6 +333,12 @@ th {
   padding-top: 8px; padding-bottom: 8px;
 }
 th.left, td.left { text-align: left; }
+/* A cell whose text can run long (a bank's raw description, an account name)
+   wraps instead of pushing the table wider than its card, so the columns after
+   it (category, amount) stay in view at any window width. */
+td.wrap { white-space: normal; overflow-wrap: anywhere; }
+td.txn-desc { min-width: 180px; }
+td.txn-account { min-width: 110px; }
 tbody tr:hover td { background: var(--surface-2); }
 tbody tr:last-child td { border-bottom: 0; }
 .cell-primary { font-weight: 600; }
