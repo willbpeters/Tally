@@ -1,6 +1,6 @@
-//! Secrets live in the OS credential store (Windows Credential Manager),
-//! never in SQLite or logs. Keys are short identifiers like
-//! "simplefin_access_url".
+//! Secrets live in the OS credential store (Windows Credential Manager, or the
+//! login Keychain on macOS), never in SQLite or logs. Keys are short
+//! identifiers like "simplefin_access_url".
 use keyring::{Entry, Error};
 
 const SERVICE: &str = "Tally";
@@ -59,7 +59,7 @@ pub fn delete(key: &str) -> Result<(), String> {
 mod tests {
     use super::*;
 
-    /// Round-trips a value through the real Windows Credential Manager under a
+    /// Round-trips a value through the real OS credential store under a
     /// throwaway key, then removes it. Ignored by default because it touches
     /// the machine's credential store; run with
     /// `cargo test credential_store_round_trip -- --ignored`.

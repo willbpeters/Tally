@@ -30,7 +30,10 @@ reqwest = { version = "0.12", default-features = false, features = ["rustls-tls"
 tokio = { version = "1", features = ["macros", "rt-multi-thread"] }
 anyhow = "1"
 chrono = { version = "0.4", features = ["clock"] }
-keyring = { version = "3", features = ["windows-native"] }
+# Each feature only applies on its own OS: Credential Manager on Windows,
+# Keychain on macOS. Without a native one, keyring silently uses an in-memory
+# mock and every secret is lost on quit.
+keyring = { version = "3", features = ["windows-native", "apple-native"] }
 base64 = "0.22"
 percent-encoding = "2"
 tauri-plugin-updater = "2.14.0"
