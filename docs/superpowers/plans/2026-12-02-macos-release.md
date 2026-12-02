@@ -480,7 +480,7 @@ Create `src-tauri/tauri.macos.conf.json`. Tauri merges it over `tauri.conf.json`
         "decorations": true,
         "titleBarStyle": "Overlay",
         "hiddenTitle": true,
-        "trafficLightPosition": { "x": 16, "y": 21 }
+        "trafficLightPosition": { "x": 16, "y": 30 }
       }
     ]
   },
