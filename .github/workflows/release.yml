@@ -1,13 +1,13 @@
-# Actions → Release → Run workflow, with a version like 0.2.0.
-# Builds the Windows installer, signs the update, and publishes a GitHub Release
-# that installed copies of Tally offer on their next launch.
+# Actions → Release → Run workflow, with a version like 0.3.0.
+# Builds the Mac app and the Windows installer, signs the updates, and publishes
+# a GitHub Release that installed copies of Tally offer on their next launch.
 name: Release
 
 on:
   workflow_dispatch:
     inputs:
       version:
-        description: "New version, three numbers like 0.2.0"
+        description: "New version, three numbers like 0.3.0"
         required: true
 
 permissions:
@@ -15,11 +15,15 @@ permissions:
 
 concurrency: release
 
+env:
+  VERSION: ${{ inputs.version }}
+
 jobs:
-  release:
+  # Tests once, then makes the one draft release both builds upload into.
+  prepare:
     runs-on: windows-latest
-    env:
-      VERSION: ${{ inputs.version }}
+    outputs:
+      release_id: ${{ steps.draft.outputs.release_id }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -38,40 +42,121 @@ jobs:
           node-version: 24
           cache: npm
 
+      - run: npm ci
+      - run: npm test
+
+      # A draft, so a failed build never leaves a half-made release that
+      # installed copies would try to download. A draft left by an earlier
+      # failed run of this version is deleted first; `concurrency` means no
+      # other run is using it.
+      - name: Create the draft release
+        id: draft
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          BODY: |
+            **Mac:** download `Tally_${{ inputs.version }}_universal.dmg`, open it and drag Tally to Applications. The first time, see "Install on a Mac" in the README.
+            **Windows:** download and run `Tally_${{ inputs.version }}_x64-setup.exe`.
+            Already installed? Tally offers this update when it opens.
+        run: |
+          gh api "repos/$GITHUB_REPOSITORY/releases" --paginate \
+            --jq ".[] | select(.draft and .tag_name == \"v$VERSION\") | .id" |
+          while read -r id; do gh api -X DELETE "repos/$GITHUB_REPOSITORY/releases/$id"; done
+          id=$(gh api -X POST "repos/$GITHUB_REPOSITORY/releases" \
+            -f tag_name="v$VERSION" -f target_commitish="$GITHUB_SHA" \
+            -f name="Tally v$VERSION" -f body="$BODY" -F draft=true --jq .id)
+          echo "release_id=$id" >> "$GITHUB_OUTPUT"
+
+  build:
+    needs: prepare
+    strategy:
+      fail-fast: true
+      # Each build merges its entry into the draft's latest.json; one at a time
+      # so neither overwrites the other's. The Mac goes first: its Rust tests
+      # are new, so it's the likelier leg to fail.
+      max-parallel: 1
+      matrix:
+        include:
+          - os: macos-latest
+            rust_targets: aarch64-apple-darwin,x86_64-apple-darwin
+            args: --target universal-apple-darwin --config src-tauri/tauri.release.macos.conf.json
+          - os: windows-latest
+            rust_targets: ""
+            args: --config src-tauri/tauri.release.conf.json
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+
       - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.rust_targets }}
 
       - uses: swatinem/rust-cache@v2
         with:
           workspaces: "src-tauri -> target"
 
       - run: npm ci
-      - run: npm test
 
       - name: Set the version
-        run: node scripts/set-version.mjs "$env:VERSION"
+        shell: bash
+        run: node scripts/set-version.mjs "$VERSION"
 
-      # Builds into a draft, so a failed build never leaves a half-made release
-      # that installed copies would try to download.
+      # The Windows build has shipped for months; the Mac one is new, so its
+      # Rust code is tested here, on a real Mac, before it's packaged.
+      # (tauri-build needs dist/ to exist, hence the frontend build first.)
+      - name: Rust tests on macOS
+        if: runner.os == 'macOS'
+        run: |
+          npm run build
+          cargo test --manifest-path src-tauri/Cargo.toml
+
       - uses: tauri-apps/tauri-action@v0
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
           TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
         with:
-          tagName: v${{ inputs.version }}
-          releaseName: Tally v${{ inputs.version }}
-          releaseBody: "Install Tally_${{ inputs.version }}_x64-setup.exe below. Already installed? Tally offers this update when it opens."
-          releaseDraft: true
-          args: --config src-tauri/tauri.release.conf.json
+          releaseId: ${{ needs.prepare.outputs.release_id }}
+          args: ${{ matrix.args }}
+
+  publish:
+    needs: [prepare, build]
+    runs-on: ubuntu-latest
+    env:
+      RELEASE_ID: ${{ needs.prepare.outputs.release_id }}
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+
+      - name: Check every platform is in latest.json
+        run: |
+          asset=$(gh api "repos/$GITHUB_REPOSITORY/releases/$RELEASE_ID" \
+            --jq '.assets[] | select(.name == "latest.json") | .id')
+          if [ -z "$asset" ]; then echo "::error::The draft release has no latest.json."; exit 1; fi
+          gh api "repos/$GITHUB_REPOSITORY/releases/assets/$asset" \
+            -H "Accept: application/octet-stream" > "$RUNNER_TEMP/latest.json"
+          node scripts/check-update-manifest.mjs "$RUNNER_TEMP/latest.json" "$VERSION"
+
+      - name: Set the version
+        run: node scripts/set-version.mjs "$VERSION"
 
       - name: Commit, tag and publish
-        shell: bash
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git commit -am "chore(release): v$VERSION"
           git tag "v$VERSION"
           git push origin "HEAD:${GITHUB_REF_NAME}" "v$VERSION"
-          gh release edit "v$VERSION" --draft=false --latest
+          gh api -X PATCH "repos/$GITHUB_REPOSITORY/releases/$RELEASE_ID" \
+            -F draft=false -f make_latest=true
