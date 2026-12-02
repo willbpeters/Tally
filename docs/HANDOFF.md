@@ -39,7 +39,7 @@ installer files apps under their display name and would otherwise leave both.
 
 ## What this project is
 
-A **local-first personal finance desktop app** for Windows, packaged as an `.exe`.
+A **local-first personal finance desktop app** for Windows (an `.exe` installer) and macOS (a universal `.dmg`).
 It combines a **portfolio/investment tracker** (à la Wealthfolio) with a
 **spending/budgeting tool** (à la Copilot). All data stays on the machine; the
 app is free to run and uses no paid services.
@@ -54,9 +54,9 @@ and palette with the "command rail" direction on warm off-white, chosen by the
 owner from four mockups, later moved from indigo to green. Phase 4 added the
 budgeting and spending module.
 
-- **Tests:** 682 TypeScript (Vitest) + 515 Rust (`cargo test`), plus 10 tests marked
+- **Tests:** 786 TypeScript (Vitest) + 568 Rust (`cargo test`, also run on macOS in the release), with 12 marked
   `#[ignore]` that touch the network, the OS credential store or the owner's
-  real files — all passing as of 2026-10-28. Run the live ones with `cargo test --lib live_ -- --ignored`.
+  real files — all passing as of 2026-12-02. Run the live ones with `cargo test --lib live_ -- --ignored`.
 - **Build:** releases are built on GitHub by the Release button (see
   [Releasing](#releasing)). A local `npm run tauri build` still makes an
   unsigned `-setup.exe` + `.msi` under `src-tauri/target/release/bundle/`.
@@ -897,14 +897,33 @@ Spec: `docs/superpowers/specs/2026-10-24-auto-update-design.md`.
   Release appears; installed copies show "Version 0.2.0 is ready" on their next
   launch (`src/app/UpdateBanner.tsx`). Pushing to `master` alone changes nothing
   for the installed app.
-- **What the workflow does** (`.github/workflows/release.yml`): refuses a version
-  whose tag exists, runs `npm test`, writes the version into all five files with
-  `scripts/set-version.mjs`, builds a **draft** release with `tauri-action`
-  (config `src-tauri/tauri.release.conf.json`: NSIS only, updater artifacts),
-  then commits `chore(release): vX.Y.Z` to `master`, tags it and publishes. Pull
-  after a release: the bot's version commit is on GitHub, not your laptop.
-- **A failed run** leaves at most a draft release. Delete the draft on the
-  Releases page and run again with the same version.
+- **What the workflow does** (`.github/workflows/release.yml`): job `prepare`
+  refuses a version whose tag exists, runs `npm test` and creates a **draft**
+  release (deleting any draft a failed run of the same version left). Job
+  `build` runs twice, one leg after the other (`max-parallel: 1`, because each
+  leg merges itself into the draft's `latest.json`): **macOS** runs
+  `cargo test`, then builds a universal `.app` + `.dmg` (config
+  `src-tauri/tauri.release.macos.conf.json`); **Windows** builds the NSIS
+  installer (`src-tauri/tauri.release.conf.json`). Job `publish` fails unless
+  `scripts/check-update-manifest.mjs` finds `windows-x86_64`,
+  `darwin-aarch64` and `darwin-x86_64` in `latest.json`, then commits
+  `chore(release): vX.Y.Z` to `master`, tags it and publishes. Pull after a
+  release: the bot's version commit is on GitHub, not your laptop.
+- **A failed run** leaves at most a draft release. Run again with the same
+  version: the new run deletes the old draft itself.
+- **macOS specifics** (`src-tauri/tauri.macos.conf.json`, merged by Tauri on
+  macOS only): identifier `com.tally.desktop`, because `com.tally.app` would
+  name a data folder Finder shows as a broken app, so the Mac database is
+  `~/Library/Application Support/com.tally.desktop/finance.sqlite`; native
+  overlay title bar with the traffic lights in an 84px rail (`WindowControls`
+  draws nothing on a Mac; `src/app/platform.ts` picks Mac wording); **ad-hoc
+  signed** (`signingIdentity: "-"`), with no Apple Developer ID, so first
+  launch needs System Settings → Privacy & Security → Open Anyway, and macOS
+  may re-ask for Keychain access after an update. Secrets use the Keychain via
+  keyring's `apple-native` feature; without it keyring falls back to a mock
+  that forgets everything on quit. A `tauri build --debug` bundle loads the UI
+  from the Vite dev server (`npm run dev`), so start that first when checking
+  one.
 - **Signing key:** `%USERPROFILE%\.tauri\ledgerly.key` (no password), stored in
   the repo secret `TAURI_SIGNING_PRIVATE_KEY`; its public half is
   `plugins.updater.pubkey` in `tauri.conf.json`. **Keep a backup of the key

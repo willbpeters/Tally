@@ -6,8 +6,8 @@
 
 <p align="center">
   <strong>Your money, on your computer.</strong><br>
-  A free personal finance app for Windows that tracks investments, spending,
-  budgets and savings goals, and keeps every byte of your data on your own PC.
+  A free personal finance app for Windows and Mac that tracks investments, spending,
+  budgets and savings goals, and keeps every byte of your data on your own computer.
 </p>
 
 <p align="center">
@@ -34,7 +34,7 @@ pay a monthly fee for the privilege. If the company shuts down, raises prices
 or gets breached, your financial history goes with it.
 
 Tally is the opposite. It is a normal desktop program you install on your
-Windows PC. There is no account to create, no subscription to Tally, and no
+Windows PC or Mac. There is no account to create, no subscription to Tally, and no
 server anywhere holding your data. Everything you enter or sync is saved in a
 single file on your computer, backed up automatically, and exportable to a
 spreadsheet whenever you like.
@@ -55,9 +55,9 @@ It covers the whole picture in one place:
 | | |
 | --- | --- |
 | **Price** | Free. Open source under the MIT license. |
-| **Works on** | Windows 10 and 11. There is no Mac or phone version. |
+| **Works on** | Windows 10 and 11, and macOS (Apple Silicon and Intel). There is no phone version. |
 | **Account needed** | No. Nothing to sign up for. |
-| **Where your data lives** | On your PC, in a file you can back up, copy or delete. |
+| **Where your data lives** | On your computer, in a file you can back up, copy or delete. |
 | **Bank connection** | Optional. Uses [SimpleFIN](https://www.simplefin.org/), a bank-connection service that charges about $1.50 a month. You can also enter everything by hand or import a spreadsheet. |
 | **Who it suits** | Anyone who wants a complete view of their money without trusting a cloud service with it. |
 
@@ -65,15 +65,33 @@ It covers the whole picture in one place:
 
 ### 1. Install
 
-1. Open the [latest release](https://github.com/willbpeters/Tally/releases/latest).
-2. Under **Assets**, download `Tally_<version>_x64-setup.exe` and run it.
-3. Windows may show a blue **"Windows protected your PC"** box. This appears
+Open the [latest release](https://github.com/willbpeters/Tally/releases/latest)
+and look under **Assets**.
+
+#### Install on Windows
+
+1. Download `Tally_<version>_x64-setup.exe` and run it.
+2. Windows may show a blue **"Windows protected your PC"** box. This appears
    for any program whose author hasn't bought a code-signing certificate; it
    does not mean anything is wrong. Click **More info**, then **Run anyway**.
 
 Tally installs for your user only (no administrator prompt) and adds Start
-Menu and Desktop shortcuts. When a new version comes out, Tally offers it the
-next time you open the app. Your data is kept through every update.
+Menu and Desktop shortcuts.
+
+#### Install on a Mac
+
+1. Download `Tally_<version>_universal.dmg`, open it, and drag **Tally** into
+   **Applications**.
+2. Open Tally from Applications. The first time, macOS says **"Apple could not
+   verify 'Tally'…"**, for the same reason as the Windows box above. Click
+   **Done**, then open **System Settings → Privacy & Security**, scroll down to
+   *"Tally" was blocked*, click **Open Anyway** and confirm. You only do this
+   once.
+3. If you connect a bank, macOS may ask whether Tally can use its item in your
+   Keychain. Click **Always Allow**. It can ask once more after an update.
+
+When a new version comes out, Tally offers it the next time you open the app,
+on either system. Your data is kept through every update.
 
 ### 2. Add your accounts
 
@@ -152,12 +170,12 @@ Pick whichever fits you. You can mix and match.
 
 ## Your data and privacy
 
-**Where it lives.** Everything is in one database file on your PC:
+**Where it lives.** Everything is in one database file on your computer:
 
 | What | Where |
 | --- | --- |
-| Your data | `%APPDATA%\com.tally.app\finance.sqlite` |
-| Automatic backups | `%APPDATA%\com.tally.app\backups\` |
+| Your data | Windows: `%APPDATA%\com.tally.app\finance.sqlite`<br>Mac: `~/Library/Application Support/com.tally.desktop/finance.sqlite` |
+| Automatic backups | Windows: `%APPDATA%\com.tally.app\backups\`<br>Mac: `~/Library/Application Support/com.tally.desktop/backups/` |
 
 **What leaves your computer.** Only three things ever go out over the
 internet, and none of them includes your balances or transactions:
@@ -169,8 +187,8 @@ internet, and none of them includes your balances or transactions:
 | A version check | GitHub | To see whether a newer Tally exists |
 
 **Your bank password stays with you.** Tally never sees it. SimpleFIN gives
-Tally a read-only key, which is stored in Windows Credential Manager, the same
-place Windows keeps your own saved passwords.
+Tally a read-only key, which is stored in Windows Credential Manager or the macOS
+Keychain, the same place your computer keeps your own saved passwords.
 
 **Two things to know.**
 
@@ -179,7 +197,7 @@ place Windows keeps your own saved passwords.
   folder you choose. If that folder is in a cloud drive, that provider holds a
   copy of your data.
 - The database file itself is not yet encrypted. Anyone who can open files on
-  your PC could read it. Encryption and an app lock are on the roadmap.
+  your computer could read it. Encryption and an app lock are on the roadmap.
 
 ## Questions you might have
 
@@ -188,22 +206,23 @@ Yes. The only optional cost is SimpleFIN's bank connection, about $1.50 a
 month, paid to them, not to Tally.
 
 **Does it work on a Mac, or my phone?**
-No. Tally is a Windows desktop app. The code could be built for macOS and
-Linux one day, but that is not planned yet.
+On a Mac, yes: see [Install on a Mac](#install-on-a-mac). There is no phone
+version. Each computer keeps its own data; device sync can share it between
+them.
 
 **What if I stop using Tally?**
 Export everything to CSV from **Settings → Backups** and open it in Excel or
 any other tool. Your data is never locked in.
 
 **What happens if my computer dies?**
-Restore from a backup. Tally keeps 14 daily backups on your PC, and you can
+Restore from a backup. Tally keeps 14 daily backups on your computer, and you can
 point it at a second location, such as a USB drive or a synced folder, so a
 copy always lives somewhere else.
 
-**Why does Windows warn me when I install it?**
-Windows warns about any installer that isn't signed with a paid commercial
-certificate. Tally's installer is built and signed on GitHub from the code in
-this repository, which you can read in full.
+**Why does Windows or macOS warn me when I install it?**
+Both warn about any app that isn't signed with a paid certificate from
+Microsoft or Apple. Tally is built on GitHub from the code in this repository,
+which you can read in full, and its updates are signed with Tally's own key.
 
 **Something isn't working.**
 Open an [issue](https://github.com/willbpeters/Tally/issues) with what you
@@ -226,7 +245,7 @@ screens. The two talk over Tauri's command bridge.
 | State and data fetching | TanStack Query |
 | Charts | Recharts |
 | Storage | SQLite via `rusqlite` |
-| Secrets | Windows Credential Manager via `keyring` |
+| Secrets | Windows Credential Manager or macOS Keychain via `keyring` |
 | Testing | Vitest and Testing Library; `cargo test` |
 | CI/CD | GitHub Actions |
 
@@ -291,7 +310,9 @@ start in seconds with hot reloading.
 ├── src-tauri/               Rust back end
 │   ├── src/                 Database, bank sync, prices, budgets, backups, device sync
 │   ├── windows/hooks.nsh    Installer customizations
-│   └── tauri.conf.json      App configuration, including the content security policy
+│   ├── tauri.conf.json      App configuration, including the content security policy
+│   ├── tauri.macos.conf.json          macOS overrides (identifier, title bar, ad-hoc signing)
+│   └── tauri.release.macos.conf.json  macOS release build (universal .dmg)
 ├── brand/                   Logo and app icon sources
 ├── public/                  Static assets served by Vite
 ├── scripts/                 Version bump and dev launcher
@@ -306,9 +327,10 @@ Releases are built entirely on GitHub Actions, never on a developer's PC:
 1. Push changes to `master`.
 2. Go to **Actions → Release → Run workflow** and enter the new version, for
    example `0.3.0`.
-3. The workflow runs the tests, builds and signs the installer, publishes the
+3. The workflow runs the tests, builds the Mac app and the Windows installer
+   one after the other, checks both are in the update manifest, publishes the
    GitHub Release, and commits the version bump back to `master`. It takes
-   about eight minutes. Run `git pull` afterwards.
+   about 25 minutes. Run `git pull` afterwards.
 
 The update-signing private key exists only as the `TAURI_SIGNING_PRIVATE_KEY`
 repository secret and must never be committed. The *Releasing* section of
