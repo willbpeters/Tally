@@ -32,6 +32,10 @@ jobs:
       - name: Refuse a version that's already released
         shell: bash
         run: |
+          if [[ ! "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::\"$VERSION\" isn't a version. Use three numbers, like 0.3.0."
+            exit 1
+          fi
           if git rev-parse -q --verify "refs/tags/v$VERSION" >/dev/null; then
             echo "::error::v$VERSION already exists. Pick a higher version."
             exit 1
@@ -65,6 +69,8 @@ jobs:
           id=$(gh api -X POST "repos/$GITHUB_REPOSITORY/releases" \
             -f tag_name="v$VERSION" -f target_commitish="$GITHUB_SHA" \
             -f name="Tally v$VERSION" -f body="$BODY" -F draft=true --jq .id)
+          # An empty id would make tauri-action skip every upload yet succeed.
+          [ -n "$id" ] || { echo "::error::Couldn't create the draft release."; exit 1; }
           echo "release_id=$id" >> "$GITHUB_OUTPUT"
 
   build:
@@ -122,6 +128,11 @@ jobs:
           TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
         with:
           releaseId: ${{ needs.prepare.outputs.release_id }}
+          # With releaseId set, tauri-action uses tagName only to write
+          # latest.json's download links as /download/vX.Y.Z/ rather than
+          # /latest/download/, which would follow whichever release is latest.
+          tagName: v${{ inputs.version }}
+          releaseBody: "Already installed? Tally offers this update when it opens."
           args: ${{ matrix.args }}
 
   publish:
@@ -157,6 +168,8 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git commit -am "chore(release): v$VERSION"
           git tag "v$VERSION"
-          git push origin "HEAD:${GITHUB_REF_NAME}" "v$VERSION"
+          # Atomic: if master moved during the run, neither the bump nor the
+          # tag lands, so the same version can simply be run again.
+          git push --atomic origin "HEAD:${GITHUB_REF_NAME}" "v$VERSION"
           gh api -X PATCH "repos/$GITHUB_REPOSITORY/releases/$RELEASE_ID" \
             -F draft=false -f make_latest=true

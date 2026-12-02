@@ -1,7 +1,10 @@
 import { describe, it, expect } from "vitest";
 import { PLATFORMS, manifestProblems } from "./check-update-manifest.mjs";
 
-const entry = (name) => ({ url: `https://example.com/${name}`, signature: "c2ln" });
+const entry = (name) => ({
+  url: `https://github.com/willbpeters/Tally/releases/download/v0.3.0/${name}`,
+  signature: "c2ln",
+});
 const full = () => ({
   version: "0.3.0",
   platforms: Object.fromEntries(PLATFORMS.map((p) => [p, entry(p)])),
@@ -36,7 +39,15 @@ describe("check-update-manifest", () => {
   });
 
   it("names a wrong version", () => {
-    expect(manifestProblems(full(), "0.3.1")).toEqual(['version is "0.3.0", expected "0.3.1"']);
+    const m = full();
+    m.version = "0.2.9";
+    expect(manifestProblems(m, "0.3.0")).toEqual(['version is "0.2.9", expected "0.3.0"']);
+  });
+
+  it("names a download that follows /latest/ instead of this release", () => {
+    const m = full();
+    m.platforms["darwin-x86_64"].url = "https://github.com/willbpeters/Tally/releases/latest/download/Tally_universal.app.tar.gz";
+    expect(manifestProblems(m, "0.3.0")).toEqual(["darwin-x86_64 doesn't download from the v0.3.0 release"]);
   });
 
   it("copes with an empty file", () => {

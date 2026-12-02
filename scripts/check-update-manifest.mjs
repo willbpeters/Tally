@@ -18,6 +18,11 @@ export function manifestProblems(manifest, version) {
     const entry = manifest?.platforms?.[p];
     if (!entry?.url) problems.push(`${p} has no download`);
     else if (!entry.signature) problems.push(`${p} is unsigned`);
+    // A /latest/download/ link would fetch whichever release is latest when
+    // the update runs, not necessarily the one this signature was made for.
+    else if (!entry.url.includes(`/download/v${version}/`)) {
+      problems.push(`${p} doesn't download from the v${version} release`);
+    }
   }
   return problems;
 }
