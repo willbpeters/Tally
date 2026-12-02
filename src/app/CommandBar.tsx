@@ -6,6 +6,7 @@ import { timeAgo } from "../ui/format";
 import { Button } from "../ui/components";
 import { Icons } from "./icons";
 import { WindowControls } from "./WindowControls";
+import { platformText } from "./platform";
 
 const TITLES: { path: string; title: string }[] = [
   { path: "/holdings", title: "Holdings" },
@@ -75,7 +76,7 @@ export function CommandBar({ onToggleInsight }: { onToggleInsight: () => void })
         <Icons.search size={14} />
         <input ref={input} value={term} onChange={(e) => setTerm(e.target.value)}
           placeholder={onSpending ? "Search transactions" : "Search a ticker or account"} aria-label="Search" />
-        <span className="kbd">Ctrl K</span>
+        <span className="kbd">{platformText().searchShortcut}</span>
       </form>
       <div data-tauri-drag-region style={{ marginLeft: "auto", alignSelf: "stretch", display: "flex", alignItems: "center", gap: 12 }}>
         {status?.connected && (

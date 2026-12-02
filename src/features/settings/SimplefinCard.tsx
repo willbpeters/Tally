@@ -6,6 +6,7 @@ import { Card, Button, Badge } from "../../ui/components";
 import { timeAgo } from "../../ui/format";
 import { askToConfirm } from "../../ui/confirm";
 import type { SyncReport, SimplefinSample } from "../../domain/types";
+import { platformText } from "../../app/platform";
 
 // SimpleFIN's public demo. Its shared *setup token* is permanently claimed and
 // answers 403 to everyone, so the demo uses the access URL, which Tally
@@ -210,7 +211,7 @@ export function SimplefinCard() {
           <Button variant="ghost" size="sm" onClick={() => setToken(DEMO_ACCESS_URL)}>Try the demo</Button>
         </div>
         <p className="muted" style={{ fontSize: 12 }}>
-          Your access credentials are kept in Windows Credential Manager, never in the database. Only account balances and holdings are downloaded.
+          Your access credentials are kept in {platformText().credentialStore}, never in the database. Only account balances and holdings are downloaded.
         </p>
         {report && <Report r={report} />}
         {error && <div className="notice neg">{error}</div>}
